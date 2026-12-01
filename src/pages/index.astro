@@ -1,59 +1,353 @@
+
 ---
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('blog')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const featuredPost = posts[0];
+const latestPosts = posts.slice(1, 4);
 ---
 
 <!doctype html>
 <html lang="en">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-	</head>
-	<body>
-		<Header />
-		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
-			<p>
-				Welcome to the official <a href="https://astro.build/">Astro</a> blog starter template. This
-				template serves as a lightweight, minimally-styled starting point for anyone looking to
-				build a personal website, blog, or portfolio with Astro.
-			</p>
-			<p>
-				This template comes with a few integrations already configured in your{' '}
-				<code>astro.config.mjs</code> file. You can customize your setup with{' '}
-				<a href="https://astro.build/integrations">Astro Integrations</a> to add tools like
-				Tailwind, React, or Vue to your project.
-			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>
-					Edit this page in <code>src/pages/index.astro</code>
-				</li>
-				<li>
-					Edit the site header items in <code>src/components/Header.astro</code>
-				</li>
-				<li>
-					Add your name to the footer in <code>src/components/Footer.astro</code>
-				</li>
-				<li>
-					Check out the included blog posts in <code>src/content/blog/</code>
-				</li>
-				<li>
-					Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code>
-				</li>
-			</ul>
-			<p>
-				Have fun! If you get stuck, remember to{' '}
-				<a href="https://docs.astro.build/">read the docs</a> or{' '}
-				<a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out{' '}
-				<a href="https://github.com/Charca/astro-blog-template">astro-blog-template</a> by{' '}
-				<a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
-		</main>
-		<Footer />
-	</body>
+  <head>
+    <BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+  </head>
+
+  <body>
+    <Header />
+
+    <main>
+      <!-- Hero Section -->
+      <section class="hero">
+        <p class="eyebrow">AN INDEPENDENT JOURNAL · EST. 2026</p>
+
+        <h1>
+          Ideas deserve<br />
+          a <em>second thought.</em>
+        </h1>
+
+        <p class="intro">
+          A space for independent research, critical inquiry and reflections
+          on technology, philosophy, science and the world around us.
+        </p>
+
+        <a href="/blog" class="explore-link">
+          Explore the journal <span>↗</span>
+        </a>
+      </section>
+
+      <div class="section-divider"></div>
+
+      <!-- Featured Article -->
+      {featuredPost && (
+        <section class="featured">
+          <div class="section-heading">
+            <p class="eyebrow">SELECTED READING</p>
+            <span>01 / FEATURED</span>
+          </div>
+
+          <article class="featured-article">
+            <div class="featured-content">
+              <p class="category">
+                {featuredPost.data.tags?.[0] ?? 'JOURNAL'}
+              </p>
+
+              <h2>
+                <a href={`/blog/${featuredPost.id}/`}>
+                  {featuredPost.data.title}
+                </a>
+              </h2>
+
+              <p class="description">
+                {featuredPost.data.description}
+              </p>
+
+              <a class="read-link" href={`/blog/${featuredPost.id}/`}>
+                Read the article <span>→</span>
+              </a>
+            </div>
+
+            <div class="featured-image">
+              {featuredPost.data.heroImage && (
+                <img src={featuredPost.data.heroImage} alt="" />
+              )}
+            </div>
+          </article>
+        </section>
+      )}
+
+      <div class="section-divider"></div>
+
+      <!-- Latest Articles -->
+      <section class="latest">
+        <div class="section-heading">
+          <p class="eyebrow">CONTINUE EXPLORING</p>
+          <a href="/blog">VIEW ALL ARTICLES ↗</a>
+        </div>
+
+        {latestPosts.map((post) => (
+          <article class="article-row">
+            <div>
+              <p class="category">
+                {post.data.tags?.[0] ?? 'JOURNAL'}
+              </p>
+
+              <h3>
+                <a href={`/blog/${post.id}/`}>
+                  {post.data.title}
+                </a>
+              </h3>
+
+              <p class="description">
+                {post.data.description}
+              </p>
+            </div>
+
+            <a class="arrow-link" href={`/blog/${post.id}/`}>
+              ↗
+            </a>
+          </article>
+        ))}
+      </section>
+
+      <!-- Closing Statement -->
+      <section class="closing-note">
+        <p>Curiosity over assumptions. Evidence over speculation.</p>
+        <span>Independent thought begins with better questions.</span>
+      </section>
+    </main>
+
+    <Footer />
+  </body>
 </html>
+
+<style>
+  body {
+    background: #f5f2ea;
+  }
+
+  main {
+    max-width: 1100px;
+    width: calc(100% - 3rem);
+    padding: 0;
+    margin: 0 auto;
+  }
+
+  /* Hero */
+  .hero {
+    padding: 115px 0 105px;
+    max-width: 800px;
+  }
+
+  .eyebrow {
+    color: #777967;
+    font-family: Arial, sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 2px;
+    font-weight: 600;
+  }
+
+  h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(3.5rem, 8vw, 6.5rem);
+    font-weight: 400;
+    letter-spacing: -4px;
+    line-height: 1.02;
+    margin: 35px 0;
+    color: #252520;
+  }
+
+  h1 em {
+    color: #777967;
+    font-weight: 400;
+  }
+
+  .intro {
+    max-width: 580px;
+    color: #68675f;
+    font-size: 1.12rem;
+    line-height: 1.9;
+  }
+
+  .explore-link,
+  .read-link {
+    display: inline-block;
+    margin-top: 25px;
+    color: #33352d;
+    text-decoration: none;
+    border-bottom: 1px solid #9b9b8b;
+    padding-bottom: 7px;
+    font-size: 0.9rem;
+  }
+
+  .explore-link span,
+  .read-link span {
+    margin-left: 10px;
+  }
+
+  /* Dividers */
+  .section-divider {
+    border-top: 1px solid #dedbd2;
+  }
+
+  /* Featured and latest sections */
+  .featured,
+  .latest {
+    padding: 65px 0;
+  }
+
+  .section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 35px;
+  }
+
+  .section-heading p,
+  .section-heading span,
+  .section-heading a {
+    margin: 0;
+    color: #777967;
+    font-size: 0.7rem;
+    letter-spacing: 1.5px;
+    text-decoration: none;
+  }
+
+  .featured-article {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 60px;
+    align-items: center;
+  }
+
+  .category {
+    color: #777967;
+    font-size: 0.72rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  .featured-content h2 {
+    font-family: Georgia, serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -1px;
+  }
+
+  .featured-content h2 a,
+  .article-row h3 a {
+    color: #252520;
+    text-decoration: none;
+  }
+
+  .description {
+    color: #77756c;
+    font-size: 0.95rem;
+    line-height: 1.8;
+  }
+
+  .featured-image {
+    min-height: 250px;
+    background: #e8e4d9;
+    overflow: hidden;
+  }
+
+  .featured-image img {
+    display: block;
+    width: 100%;
+    height: 320px;
+    object-fit: cover;
+    border-radius: 0;
+  }
+
+  /* Article rows */
+  .article-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+    padding: 28px 0;
+    border-top: 1px solid #dedbd2;
+  }
+
+  .article-row h3 {
+    font-family: Georgia, serif;
+    font-size: 1.8rem;
+    font-weight: 400;
+    margin: 10px 0;
+  }
+
+  .article-row .description {
+    margin-bottom: 0;
+  }
+
+  .arrow-link {
+    color: #777967;
+    text-decoration: none;
+    font-size: 1.3rem;
+  }
+
+  /* Closing statement */
+  .closing-note {
+    margin: 35px 0 80px;
+    padding: 35px;
+    background: #ebe7dc;
+    text-align: center;
+  }
+
+  .closing-note p {
+    font-family: Georgia, serif;
+    font-size: 1.5rem;
+    color: #33352d;
+  }
+
+  .closing-note span {
+    color: #77756c;
+    font-size: 0.85rem;
+  }
+
+  /* Mobile responsive design */
+  @media (max-width: 700px) {
+    main {
+      width: calc(100% - 2rem);
+    }
+
+    .hero {
+      padding: 75px 0;
+    }
+
+    h1 {
+      letter-spacing: -2px;
+    }
+
+    .featured-article {
+      grid-template-columns: 1fr;
+      gap: 30px;
+    }
+
+    .featured-image {
+      order: -1;
+    }
+
+    .section-heading {
+      align-items: flex-start;
+    }
+
+    .article-row h3 {
+      font-size: 1.4rem;
+    }
+
+    .closing-note {
+      padding: 25px 15px;
+    }
+  }
+</style>

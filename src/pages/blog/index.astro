@@ -1,5 +1,5 @@
+
 ---
-import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
@@ -8,105 +8,436 @@ import Header from '../../components/Header.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
 
 const posts = (await getCollection('blog')).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
 );
+
+const categories = [
+  ...new Set(
+    posts.map((post) => post.data.tags?.[0] ?? 'GENERAL')
+  ),
+];
 ---
 
 <!doctype html>
 <html lang="en">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-		<style>
-			main {
-				width: 960px;
-			}
-			ul {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 2rem;
-				list-style-type: none;
-				margin: 0;
-				padding: 0;
-			}
-			ul li {
-				width: calc(50% - 1rem);
-			}
-			ul li * {
-				text-decoration: none;
-				transition: 0.2s ease;
-			}
-			ul li:first-child {
-				width: 100%;
-				margin-bottom: 1rem;
-				text-align: center;
-			}
-			ul li:first-child img {
-				width: 100%;
-			}
-			ul li:first-child .title {
-				font-size: 2.369rem;
-			}
-			ul li img {
-				margin-bottom: 0.5rem;
-				border-radius: 12px;
-			}
-			ul li a {
-				display: block;
-			}
-			.title {
-				margin: 0;
-				color: rgb(var(--black));
-				line-height: 1;
-			}
-			.date {
-				margin: 0;
-				color: rgb(var(--gray));
-			}
-			ul li a:hover h4,
-			ul li a:hover .date {
-				color: rgb(var(--accent));
-			}
-			ul a:hover img {
-				box-shadow: var(--box-shadow);
-			}
-			@media (max-width: 720px) {
-				ul {
-					gap: 0.5em;
-				}
-				ul li {
-					width: 100%;
-					text-align: center;
-				}
-				ul li:first-child {
-					margin-bottom: 0;
-				}
-				ul li:first-child .title {
-					font-size: 1.563em;
-				}
-			}
-		</style>
-	</head>
-	<body>
-		<Header />
-		<main>
-			<section>
-				<ul>
-					{posts.map((post) => (
-						<li>
-							<a href={`/blog/${post.id}/`}>
-								{post.data.heroImage && (
-									<Image width={720} height={360} src={post.data.heroImage} alt="" />
-								)}
-								<h4 class="title">{post.data.title}</h4>
-								<p class="date">
-									<FormattedDate date={post.data.pubDate} />
-								</p>
-							</a>
-						</li>
-					))}
-				</ul>
-			</section>
-		</main>
-		<Footer />
-	</body>
+  <head>
+    <BaseHead title={`Journal — ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
+  </head>
+
+  <body>
+    <Header />
+
+    <main>
+      <section class="journal-intro">
+        <p class="eyebrow">THE JOURNAL · INDEPENDENT THOUGHT</p>
+
+        <h1>Journal<span>.</span></h1>
+
+        <p class="intro">
+          Research, reflections and critical perspectives on technology,
+          philosophy, science, society and the human experience.
+        </p>
+
+        <div class="journal-meta">
+          <span>INDEPENDENT PUBLICATION</span>
+          <span>{posts.length} ARTICLES</span>
+        </div>
+      </section>
+
+      <section class="article-section">
+        <div class="section-heading">
+          <p class="eyebrow">THE COLLECTION</p>
+          <span>RECENT WRITING</span>
+        </div>
+
+        <div class="category-filters" aria-label="Filter articles by category">
+          <button
+            class="filter-button active"
+            data-filter="ALL"
+            aria-pressed="true"
+          >
+            All
+          </button>
+
+          {categories.map((category) => (
+            <button
+              class="filter-button"
+              data-filter={category}
+              aria-pressed="false"
+            >
+              {category}
+            </button>
+          ))}
+        </div>
+
+        <div class="results-info" aria-live="polite">
+          <span id="results-count">
+            {posts.length} {posts.length === 1 ? 'ARTICLE' : 'ARTICLES'}
+          </span>
+        </div>
+
+        {posts.length > 0 ? (
+          <div class="article-list">
+            {posts.map((post, index) => (
+              <article
+                class="article-item"
+                data-category={post.data.tags?.[0] ?? 'GENERAL'}
+              >
+                <div class="article-number">
+                  {String(index + 1).padStart(2, '0')}
+                </div>
+
+                <div class="article-content">
+                  <div class="article-meta">
+                    <span>{post.data.tags?.[0] ?? 'GENERAL'}</span>
+                    <span class="meta-divider">·</span>
+                    <FormattedDate date={post.data.pubDate} />
+                  </div>
+
+                  <h2>
+                    <a href={`/blog/${post.id}/`}>
+                      {post.data.title}
+                    </a>
+                  </h2>
+
+                  <p class="description">
+                    {post.data.description}
+                  </p>
+
+                  <a class="read-link" href={`/blog/${post.id}/`}>
+                    Read article <span>↗</span>
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p class="empty-message">
+            No articles have been published yet. New perspectives are
+            coming soon.
+          </p>
+        )}
+
+        <p class="no-results" id="no-results" hidden>
+          No articles found in this category yet.
+        </p>
+      </section>
+
+      <section class="closing-note">
+        <p>Every meaningful inquiry begins with a question.</p>
+        <span>Question carefully. Think independently.</span>
+      </section>
+    </main>
+
+    <Footer />
+  </body>
 </html>
+
+<style>
+  body {
+    background: #f5f2ea;
+  }
+
+  main {
+    max-width: 1000px;
+    width: calc(100% - 3rem);
+    padding: 0;
+    margin: 0 auto;
+  }
+
+  .journal-intro {
+    padding: 100px 0 65px;
+    max-width: 750px;
+  }
+
+  .eyebrow {
+    color: #777967;
+    font-family: Arial, sans-serif;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+  }
+
+  .journal-intro h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(4rem, 9vw, 6.5rem);
+    font-weight: 400;
+    letter-spacing: -4px;
+    line-height: 1;
+    margin: 30px 0;
+    color: #252520;
+  }
+
+  .journal-intro h1 span {
+    color: #777967;
+  }
+
+  .intro {
+    max-width: 620px;
+    color: #68675f;
+    font-size: 1.1rem;
+    line-height: 1.9;
+  }
+
+  .journal-meta {
+    display: flex;
+    gap: 2rem;
+    margin-top: 35px;
+    padding-top: 20px;
+    border-top: 1px solid #dedbd2;
+    color: #777967;
+    font-size: 0.68rem;
+    letter-spacing: 1.3px;
+  }
+
+  .article-section {
+    padding: 55px 0 70px;
+    border-top: 1px solid #dedbd2;
+  }
+
+  .section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+  }
+
+  .section-heading p,
+  .section-heading span {
+    margin: 0;
+    color: #777967;
+    font-size: 0.7rem;
+    letter-spacing: 1.5px;
+  }
+
+  /* Category filters */
+
+  .category-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 30px 0 18px;
+  }
+
+  .filter-button {
+    padding: 9px 16px;
+    border: 1px solid #dedbd2;
+    border-radius: 2px;
+    background: transparent;
+    color: #68675f;
+    font-family: Arial, sans-serif;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .filter-button:hover,
+  .filter-button.active {
+    background: #252520;
+    border-color: #252520;
+    color: #f5f2ea;
+  }
+
+  .filter-button:focus-visible {
+    outline: 2px solid #777967;
+    outline-offset: 4px;
+  }
+
+  .results-info {
+    margin-bottom: 10px;
+    color: #99988d;
+    font-size: 0.65rem;
+    letter-spacing: 1.3px;
+  }
+
+  /* Article list */
+
+  .article-item {
+    display: grid;
+    grid-template-columns: 65px 1fr;
+    gap: 20px;
+    padding: 35px 0;
+    border-top: 1px solid #dedbd2;
+  }
+
+  .article-item[hidden] {
+    display: none;
+  }
+
+  .article-number {
+    padding-top: 5px;
+    color: #a09f91;
+    font-family: Georgia, serif;
+    font-size: 1.1rem;
+  }
+
+  .article-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #777967;
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .meta-divider {
+    color: #aaa99c;
+  }
+
+  .article-content h2 {
+    margin: 12px 0;
+    font-family: Georgia, serif;
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    font-weight: 400;
+    line-height: 1.25;
+    letter-spacing: -0.7px;
+  }
+
+  .article-content h2 a {
+    color: #252520;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .article-content h2 a:hover {
+    color: #777967;
+  }
+
+  .description {
+    max-width: 650px;
+    margin: 0;
+    color: #77756c;
+    font-size: 0.95rem;
+    line-height: 1.8;
+  }
+
+  .read-link {
+    display: inline-block;
+    margin-top: 18px;
+    color: #55544e;
+    font-size: 0.85rem;
+    text-decoration: none;
+    border-bottom: 1px solid #aaa99c;
+    padding-bottom: 4px;
+  }
+
+  .read-link span {
+    margin-left: 7px;
+  }
+
+  .empty-message,
+  .no-results {
+    padding: 35px 0;
+    color: #77756c;
+  }
+
+  .closing-note {
+    margin: 20px 0 80px;
+    padding: 35px 20px;
+    background: #ebe7dc;
+    text-align: center;
+  }
+
+  .closing-note p {
+    margin-bottom: 8px;
+    color: #33352d;
+    font-family: Georgia, serif;
+    font-size: 1.4rem;
+  }
+
+  .closing-note span {
+    color: #77756c;
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 650px) {
+    main {
+      width: calc(100% - 2rem);
+    }
+
+    .journal-intro {
+      padding: 75px 0 50px;
+    }
+
+    .journal-intro h1 {
+      letter-spacing: -2px;
+    }
+
+    .article-item {
+      grid-template-columns: 35px 1fr;
+      gap: 10px;
+    }
+
+    .journal-meta {
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .section-heading {
+      gap: 15px;
+    }
+
+    .category-filters {
+      gap: 8px;
+    }
+
+    .filter-button {
+      padding: 8px 12px;
+      font-size: 0.75rem;
+    }
+
+    .closing-note p {
+      font-size: 1.2rem;
+    }
+  }
+</style>
+
+<script>
+  const filterButtons =
+    document.querySelectorAll<HTMLButtonElement>('.filter-button');
+
+  const articles =
+    document.querySelectorAll<HTMLElement>('.article-item');
+
+  const resultsCount = document.querySelector('#results-count');
+  const noResults = document.querySelector<HTMLElement>('#no-results');
+
+  filterButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const selectedCategory = button.dataset.filter;
+
+      filterButtons.forEach((item) => {
+        const isActive = item === button;
+
+        item.classList.toggle('active', isActive);
+        item.setAttribute('aria-pressed', String(isActive));
+      });
+
+      let visibleCount = 0;
+
+      articles.forEach((article) => {
+        const articleCategory = article.dataset.category;
+
+        const shouldShow =
+          selectedCategory === 'ALL' ||
+          articleCategory === selectedCategory;
+
+        article.hidden = !shouldShow;
+
+        if (shouldShow) {
+          visibleCount++;
+        }
+      });
+
+      if (resultsCount) {
+        resultsCount.textContent =
+          `${visibleCount} ${visibleCount === 1 ? 'ARTICLE' : 'ARTICLES'}`;
+      }
+
+      if (noResults) {
+        noResults.hidden = visibleCount !== 0;
+      }
+    });
+  });
+</script>

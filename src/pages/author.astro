@@ -1,0 +1,184 @@
+
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { SITE_TITLE } from '../consts';
+
+const name = 'Jawad Ullah';
+const description =
+  'Software Engineering student interested in cybersecurity, technology, philosophy, and independent research.';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead
+      title={`About ${name} — ${SITE_TITLE}`}
+      description={description}
+    />
+  </head>
+
+  <body>
+    <Header />
+
+    <main>
+      <section class="profile">
+      <div class="profile-avatar" aria-label="Jawad Ullah initials">
+  JU
+</div>
+        <p class="eyebrow">CONTRIBUTOR PROFILE</p>
+
+        <h1>{name}</h1>
+
+        <p class="role">Writer & Independent Researcher</p>
+
+        <div class="divider"></div>
+
+        <div class="bio">
+          <p>
+            I am Jawad Ullah, a Software Engineering student with an interest
+            in understanding the ideas, systems, and questions that shape
+            our world.
+          </p>
+
+          <p>
+            My interests include cybersecurity, artificial intelligence,
+            philosophy, science, human behaviour, and the relationship
+            between technology and society.
+          </p>
+
+          <p>
+            Through Afterthought, I explore subjects through research,
+            critical analysis, and independent thinking. I believe that
+            understanding begins with questioning what we often accept
+            without examination.
+          </p>
+        </div>
+
+        <section class="interests">
+          <h2>Areas of Interest</h2>
+          <ul>
+            <li>Cybersecurity & Digital Privacy</li>
+            <li>Technology & Artificial Intelligence</li>
+            <li>Philosophy & Human Nature</li>
+            <li>Science, History & Society</li>
+            <li>Books & Literature</li>
+          </ul>
+        </section>
+
+        <div class="profile-links">
+  <a href="https://github.com/jawaadullah" target="_blank" rel="noopener noreferrer">
+    GitHub ↗
+  </a>
+
+  <a href="https://www.linkedin.com/in/jawaddullah/" target="_blank" rel="noopener noreferrer">
+    LinkedIn ↗
+  </a>
+</div>
+
+<a class="back-link" href="/blog">Explore my writing ↗</a>
+      </section>
+    </main>
+
+    <Footer />
+  </body>
+</html>
+
+<style>
+  main {
+    max-width: 100%;
+    width: 100%;
+    padding: 0;
+  }
+
+  .profile {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 100px 2rem 120px;
+  }
+
+  .eyebrow {
+    color: #777967;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+  }
+
+  h1 {
+    margin: 35px 0 8px;
+    font-family: Georgia, serif;
+    font-size: clamp(3rem, 7vw, 5rem);
+    font-weight: 400;
+    letter-spacing: -2px;
+  }
+
+  .role {
+    color: #777967;
+    font-family: Georgia, serif;
+    font-size: 1.2rem;
+  }
+
+  .divider {
+    width: 45px;
+    height: 2px;
+    margin: 40px 0;
+    background: #777967;
+  }
+
+  .bio {
+    color: #55544e;
+    font-size: 1.05rem;
+    line-height: 2;
+  }
+
+  .bio p {
+    margin-bottom: 1.5rem;
+  }
+
+  .interests {
+    margin-top: 55px;
+    padding-top: 30px;
+    border-top: 1px solid #dedbd2;
+  }
+
+  h2 {
+    font-family: Georgia, serif;
+    font-size: 1.8rem;
+    font-weight: 400;
+  }
+
+  .interests ul {
+    padding-left: 1.2rem;
+    color: #55544e;
+    line-height: 2;
+  }
+
+  .back-link {
+    display: inline-block;
+    margin-top: 45px;
+    color: #686b58;
+    text-underline-offset: 5px;
+  }
+  .profile-avatar {
+  width: 110px;
+  height: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 35px;
+  border: 1px solid #dedbd2;
+  border-radius: 50%;
+  background: #ebe7dc;
+  color: #55544e;
+  font-family: Georgia, serif;
+  font-size: 2rem;
+  letter-spacing: -2px;
+}
+
+  @media (max-width: 600px) {
+    .profile {
+      padding: 70px 1.5rem 85px;
+    }
+  }
+</style>

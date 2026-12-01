@@ -1,3 +1,4 @@
+
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
@@ -8,77 +9,380 @@ import Header from '../components/Header.astro';
 
 type Props = CollectionEntry<'blog'>['data'];
 
-const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
+const {
+  title,
+  description,
+  pubDate,
+  updatedDate,
+  heroImage,
+  tags,
+  author,
+  references,
+} = Astro.props;
+
+const articleText = await Astro.slots.render('default');
+
+const wordCount = articleText
+  .replace(/<[^>]*>/g, ' ')
+  .trim()
+  .split(/\s+/)
+  .filter(Boolean).length;
+
+const readingTime = Math.max(1, Math.ceil(wordCount / 200));
 ---
 
+<!doctype html>
 <html lang="en">
-	<head>
-		<BaseHead title={title} description={description} />
-		<style>
-			main {
-				width: calc(100% - 2em);
-				max-width: 100%;
-				margin: 0;
-			}
-			.hero-image {
-				width: 100%;
-			}
-			.hero-image img {
-				display: block;
-				margin: 0 auto;
-				border-radius: 12px;
-				box-shadow: var(--box-shadow);
-			}
-			.prose {
-				width: 720px;
-				max-width: calc(100% - 2em);
-				margin: auto;
-				padding: 1em;
-				color: rgb(var(--gray-dark));
-			}
-			.title {
-				margin-bottom: 1em;
-				padding: 1em 0;
-				text-align: center;
-				line-height: 1;
-			}
-			.title h1 {
-				margin: 0 0 0.5em 0;
-			}
-			.date {
-				margin-bottom: 0.5em;
-				color: rgb(var(--gray));
-			}
-			.last-updated-on {
-				font-style: italic;
-			}
-		</style>
-	</head>
+  <head>
+    <BaseHead title={`${title} — Afterthought`} description={description} />
+  </head>
 
-	<body>
-		<Header />
-		<main>
-			<article>
-				<div class="hero-image">
-					{heroImage && <Image width={1020} height={510} src={heroImage} alt="" />}
-				</div>
-				<div class="prose">
-					<div class="title">
-						<div class="date">
-							<FormattedDate date={pubDate} />
-							{updatedDate && (
-								<div class="last-updated-on">
-									Last updated on <FormattedDate date={updatedDate} />
-								</div>
-							)}
-						</div>
-						<h1>{title}</h1>
-						<hr />
-					</div>
-					<slot />
-				</div>
-			</article>
-		</main>
-		<Footer />
-	</body>
+  <body>
+    <Header />
+
+    <main>
+      <article>
+        <header class="article-header">
+          <p class="eyebrow">INDEPENDENT JOURNAL</p>
+
+          <div class="article-meta">
+            <span>{tags?.[0] ?? 'GENERAL'}</span>
+            <span class="separator">·</span>
+            <FormattedDate date={pubDate} />
+            <span class="separator">·</span>
+            <span>{readingTime} MIN READ</span>
+          </div>
+
+          <h1>{title}</h1>
+
+          <p class="article-description">{description}</p>
+
+          <div class="author-info">
+  <span>Written by</span>
+  <a href="/author">{author}</a>
+</div>
+
+          {updatedDate && (
+            <p class="updated-date">
+              Last updated <FormattedDate date={updatedDate} />
+            </p>
+          )}
+        </header>
+
+        {heroImage && (
+          <figure class="hero-image">
+            <Image
+              width={1200}
+              height={600}
+              src={heroImage}
+              alt={`Featured image for ${title}`}
+            />
+          </figure>
+        )}
+
+        <div class="prose">
+          <slot />
+        </div>
+
+        {references && references.length > 0 && (
+          <section class="references">
+            <h2>References &amp; Further Reading</h2>
+
+            <ol>
+              {references.map((reference, index) => (
+  <li id={`reference-${index + 1}`}>
+    <span class="reference-author">{reference.author}</span>
+    {' '}({reference.year}).{' '}
+    <em>{reference.title}</em>.
+    {reference.publisher && ` ${reference.publisher}.`}
+    {reference.url && (
+      <>
+        {' '}
+        <a
+          href={reference.url}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Read source ↗
+        </a>
+      </>
+    )}
+  </li>
+))}
+            </ol>
+          </section>
+        )}
+
+        <footer class="article-end">
+          <div></div>
+          <p>End of article</p>
+          <span>— Afterthought</span>
+        </footer>
+      </article>
+    </main>
+
+    <Footer />
+  </body>
 </html>
+
+<style>
+  main {
+    max-width: 100%;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+  }
+
+  article {
+    width: 100%;
+  }
+
+  .article-header {
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 95px 2rem 55px;
+    text-align: center;
+  }
+
+  .eyebrow {
+    color: #777967;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+  }
+
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin: 35px 0 25px;
+    color: #777967;
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .separator {
+    color: #aaa99c;
+  }
+
+  .article-header h1 {
+    margin: 0 auto 25px;
+    color: #252520;
+    font-family: Georgia, serif;
+    font-size: clamp(2.8rem, 6vw, 4.8rem);
+    font-weight: 400;
+    letter-spacing: -2px;
+    line-height: 1.12;
+  }
+
+  .article-description {
+    max-width: 650px;
+    margin: 0 auto;
+    color: #68675f;
+    font-size: 1.1rem;
+    line-height: 1.9;
+  }
+
+  .author-info {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    margin-top: 28px;
+    color: #77756c;
+    font-size: 0.85rem;
+  }
+
+  .author-info a {
+  color: #252520;
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid #dedbd2;
+  transition: border-color 0.2s ease;
+}
+
+.author-info a:hover {
+  border-color: #777967;
+}
+
+  .updated-date {
+    margin-top: 15px;
+    color: #99988d;
+    font-size: 0.8rem;
+    font-style: italic;
+  }
+
+  .hero-image {
+    width: calc(100% - 4rem);
+    max-width: 1100px;
+    margin: 0 auto 65px;
+  }
+
+  .hero-image img {
+    display: block;
+    width: 100%;
+    max-height: 560px;
+    object-fit: cover;
+    border-radius: 2px;
+  }
+
+  .prose {
+    width: calc(100% - 3rem);
+    max-width: 740px;
+    margin: 0 auto;
+    color: #55544e;
+    font-size: 1.05rem;
+    line-height: 1.95;
+  }
+
+  .prose :global(h2) {
+    margin-top: 3rem;
+    margin-bottom: 1.2rem;
+    color: #252520;
+    font-family: Georgia, serif;
+    font-size: 2rem;
+    font-weight: 400;
+  }
+
+  .prose :global(h3) {
+    margin-top: 2.5rem;
+    color: #252520;
+    font-family: Georgia, serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+  }
+
+  .prose :global(p) {
+    margin-bottom: 1.7rem;
+  }
+
+  .prose :global(a) {
+    color: #686b58;
+    text-decoration-color: #aaa99c;
+    text-underline-offset: 4px;
+  }
+
+  .prose :global(blockquote) {
+    margin: 2.5rem 0;
+    padding: 0.5rem 1.5rem;
+    border-left: 2px solid #777967;
+    color: #68675f;
+    font-family: Georgia, serif;
+    font-size: 1.35rem;
+    line-height: 1.7;
+  }
+
+  .prose :global(img) {
+    margin: 2.5rem auto;
+    border-radius: 2px;
+  }
+
+  .prose :global(hr) {
+    margin: 3rem 0;
+    border: 0;
+    border-top: 1px solid #dedbd2;
+  }
+
+  .references {
+    max-width: 740px;
+    margin: 65px auto 0;
+    padding: 35px 1.5rem 0;
+    border-top: 1px solid #dedbd2;
+  }
+
+  .references h2 {
+    margin-bottom: 25px;
+    color: #252520;
+    font-family: Georgia, serif;
+    font-size: 1.8rem;
+    font-weight: 400;
+  }
+
+  .references ol {
+    padding-left: 1.4rem;
+    color: #55544e;
+    font-size: 0.9rem;
+    line-height: 1.9;
+  }
+
+  .references li {
+    padding-left: 8px;
+    margin-bottom: 16px;
+  }
+
+  .reference-author {
+    color: #252520;
+    font-weight: 600;
+  }
+
+  .references a {
+    color: #686b58;
+    text-underline-offset: 4px;
+  }
+
+  .article-end {
+    max-width: 740px;
+    margin: 75px auto 100px;
+    padding: 30px 1.5rem 0;
+    border-top: 1px solid #dedbd2;
+    text-align: center;
+  }
+
+  .article-end div {
+    width: 35px;
+    height: 2px;
+    margin: 0 auto 20px;
+    background: #777967;
+  }
+
+  .article-end p {
+    margin: 0;
+    color: #55544e;
+    font-family: Georgia, serif;
+    font-size: 1.2rem;
+  }
+
+  .article-end span {
+    color: #99988d;
+    font-size: 0.8rem;
+  }
+
+  @media (max-width: 650px) {
+    .article-header {
+      padding: 70px 1.2rem 40px;
+    }
+
+    .article-header h1 {
+      letter-spacing: -1px;
+    }
+
+    .article-description {
+      font-size: 1rem;
+    }
+
+    .hero-image {
+      width: calc(100% - 2rem);
+      margin-bottom: 40px;
+    }
+
+    .prose {
+      width: calc(100% - 2.5rem);
+      font-size: 1rem;
+    }
+
+    .prose :global(h2) {
+      font-size: 1.7rem;
+    }
+
+    .references {
+      margin-top: 45px;
+    }
+
+    .article-end {
+      margin-bottom: 65px;
+    }
+  }
+</style>
